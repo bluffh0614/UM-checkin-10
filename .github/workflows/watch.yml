@@ -1,0 +1,29 @@
+name: Michigan check-in alerts
+
+on:
+  schedule:
+    - cron: "*/20 * * * *"   # look for a game every 20 minutes
+  workflow_dispatch:
+    inputs:
+      test_push:
+        description: "Just send a test notification"
+        type: boolean
+        default: false
+
+# Only one watcher at a time; extra runs wait in line instead of doubling alerts.
+concurrency:
+  group: game-watcher
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - name: Watch the game
+        env:
+          PLAYER_NAME: ${{ vars.PLAYER_NAME }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          TEST_PUSH: ${{ inputs.test_push && '1' || '0' }}
+        run: python3 watcher.py
