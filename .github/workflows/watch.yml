@@ -2,7 +2,7 @@ name: Michigan check-in alerts
 
 on:
   schedule:
-    - cron: "*/20 * * * *"   # look for a game every 20 minutes
+    - cron: "*/20 * * * *"   # GitHub may run this only every 1-2 hours; the script covers games up to 3 hours ahead
   workflow_dispatch:
     inputs:
       test_push:
@@ -18,7 +18,7 @@ concurrency:
 jobs:
   watch:
     runs-on: ubuntu-latest
-    timeout-minutes: 350
+    timeout-minutes: 358
     steps:
       - uses: actions/checkout@v4
       - name: Watch the game

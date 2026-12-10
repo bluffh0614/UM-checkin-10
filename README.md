@@ -26,7 +26,7 @@ That's it. Every 20 minutes it checks Michigan's schedule. When a game is about 
 If ntfy alerts only show inside the app, install the free **Bark** app, copy the key from the URL it shows (the part after `api.day.app/`), and add it as a repository secret named `BARK_KEY`. Alerts then go to Bark (and to ntfy too, if `NTFY_TOPIC` is still set).
 
 ## Things to know
-- GitHub sometimes starts scheduled jobs a few minutes late. The watcher starts up to 50 minutes before tip-off to allow for that.
+- GitHub sometimes starts scheduled jobs a few minutes late. In practice scheduled runs can be 1–2 hours apart, so each run picks up any game starting within the next 3 hours and waits for tip-off.
 - Alerts come from ESPN's live play-by-play. If ESPN's feed for a game has no substitution entries (this happens for some smaller games), you get one "he's in the game" alert the first time he shows up in a play instead of every check-in.
 - To track a different player, change the `PLAYER_NAME` variable.
 - To pause it, go to **Actions** → the workflow → **⋯ → Disable workflow**.

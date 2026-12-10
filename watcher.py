@@ -24,8 +24,9 @@ from datetime import datetime, timezone
 TEAM_ID = os.environ.get("TEAM_ID", "130")  # ESPN team id for Michigan
 BASE = "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball"
 POLL_SECONDS = int(os.environ.get("POLL_SECONDS", "20"))
-START_WINDOW_MIN = int(os.environ.get("START_WINDOW_MIN", "50"))  # start watching this early
-MAX_RUN_SECONDS = 5 * 3600 + 40 * 60  # stay under GitHub's 6-hour job limit
+START_WINDOW_MIN = int(os.environ.get("START_WINDOW_MIN", "180"))  # pick up games starting within 3 hours
+JOB_START = time.time()
+MAX_RUN_SECONDS = 5 * 3600 + 50 * 60  # whole job, incl. waiting for tip-off; GitHub caps jobs at 6 hours
 
 PLAYER_NAME = os.environ.get("PLAYER_NAME", "").strip()
 NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "").strip()
@@ -210,7 +211,7 @@ def watch(event_id, label):
     began = time.time()
 
     log(f"Watching {label} (event {event_id}) for {PLAYER_NAME}")
-    while time.time() - began < MAX_RUN_SECONDS:
+    while time.time() - JOB_START < MAX_RUN_SECONDS:
         try:
             s = get_json(f"{BASE}/summary?event={event_id}")
         except Exception as e:
