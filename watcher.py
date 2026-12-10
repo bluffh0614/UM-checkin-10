@@ -276,11 +276,17 @@ def main():
         notify("Test alert", f"Check-in alerts for {PLAYER_NAME} are set up.", tags="white_check_mark")
         return
     now = datetime.now(timezone.utc)
-    try:
-        schedule = get_json(f"{BASE}/teams/{TEAM_ID}/schedule")
-    except Exception as e:
-        sys.exit(f"Could not load schedule: {e}")
-    game = find_game(schedule, now)
+    # Regular season (2) plus postseason (3): Big Ten and NCAA tournament games
+    game = None
+    for season_type in ("2", "3"):
+        try:
+            schedule = get_json(f"{BASE}/teams/{TEAM_ID}/schedule?seasontype={season_type}")
+        except Exception as e:
+            log(f"Could not load schedule (type {season_type}): {e}")
+            continue
+        game = find_game(schedule, now)
+        if game:
+            break
     if not game:
         log("No Michigan game live or starting soon. Exiting.")
         return
