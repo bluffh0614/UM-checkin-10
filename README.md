@@ -6,6 +6,7 @@ Sends a push notification to your phone every time a chosen Michigan basketball 
 - **Tip-off:** "Watching for <player>"
 - **"<player> is starting"** if he's in the starting lineup
 - **"<player> checked in"** with the game clock and score, every time he subs in
+- **"<player> checked out"** with the clock, score and his minutes so far, every time he subs out
 - **Final:** the score and his minutes
 
 ## Setup (about 10 minutes, one time)

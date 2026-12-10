@@ -134,6 +134,22 @@ def player_checks_in(play, name_n, last_n):
     return name_n in t
 
 
+def player_checks_out(play, name_n, last_n):
+    """True if this play is our player leaving the game."""
+    if not is_sub_play(play):
+        return False
+    t = norm(play.get("text", ""))
+    for w in ("subbing out", "leaves the game"):
+        if w in t:
+            return name_n in t.split(w)[0]
+    # "A enters the game for B": B is the player going out
+    for w in SUB_IN_WORDS:
+        if w in t and " for " in t.split(w, 1)[1]:
+            outgoing = t.split(w, 1)[1].split(" for ", 1)[1]
+            return name_n in outgoing or (last_n and re.search(rf"\b{re.escape(last_n)}\b", outgoing) is not None)
+    return False
+
+
 def player_in_play(play, name_n, athlete_id):
     if athlete_id:
         for p in play.get("participants", []) or []:
@@ -212,6 +228,8 @@ def watch(event_id, label):
             if player_checks_in(p, name_n, last_n):
                 sent_first_seen = True
                 notify(f"{display} checked in", f"{clock(p)} - {score_line(s)}")
+            elif player_checks_out(p, name_n, last_n):
+                notify(f"{display} checked out", f"{clock(p)} - {score_line(s)} - {minutes} min so far", priority="default")
             elif not subs_in_feed and not sent_first_seen and not starter and player_in_play(p, name_n, athlete_id):
                 # Fallback for games whose feed has no substitution plays:
                 # alert once, the first time he shows up in the action.
