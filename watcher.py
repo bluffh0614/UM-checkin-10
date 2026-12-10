@@ -278,17 +278,30 @@ def main():
     now = datetime.now(timezone.utc)
     # Regular season (2) plus postseason (3): Big Ten and NCAA tournament games
     game = None
+    regular = {}
     for season_type in ("2", "3"):
         try:
             schedule = get_json(f"{BASE}/teams/{TEAM_ID}/schedule?seasontype={season_type}")
         except Exception as e:
             log(f"Could not load schedule (type {season_type}): {e}")
             continue
+        if season_type == "2":
+            regular = schedule
         game = find_game(schedule, now)
         if game:
             break
+    schedule = regular
     if not game:
-        log("No Michigan game live or starting soon. Exiting.")
+        upcoming = []
+        for ev in schedule.get("events", []):
+            try:
+                t = parse_time(ev.get("date"))
+            except Exception:
+                continue
+            if t > now:
+                upcoming.append((t, ev.get("shortName", "")))
+        nxt = f" Next: {min(upcoming)[1]} at {min(upcoming)[0]:%a %b %d %H:%M}Z." if upcoming else ""
+        log(f"No Michigan game live or starting soon.{nxt} Exiting.")
         return
     event_id, label, start = game
     wait = (start - now).total_seconds() - 5 * 60
