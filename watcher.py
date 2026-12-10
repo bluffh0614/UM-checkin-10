@@ -17,6 +17,7 @@ import re
 import sys
 import time
 import unicodedata
+import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 
@@ -29,6 +30,7 @@ MAX_RUN_SECONDS = 5 * 3600 + 40 * 60  # stay under GitHub's 6-hour job limit
 PLAYER_NAME = os.environ.get("PLAYER_NAME", "").strip()
 NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "").strip()
 NTFY_SERVER = os.environ.get("NTFY_SERVER", "https://ntfy.sh").rstrip("/")
+BARK_KEY = os.environ.get("BARK_KEY", "").strip()
 
 SUB_IN_WORDS = ("enters the game", "subbing in", "checks in", "substitution in", "enters game")
 
@@ -49,9 +51,24 @@ def get_json(url):
         return json.load(r)
 
 
+def notify_bark(title, message, priority):
+    # Bark: free iPhone push app. "timeSensitive" breaks through Focus modes.
+    level = "timeSensitive" if priority == "high" else "active"
+    q = urllib.parse.quote
+    url = f"https://api.day.app/{BARK_KEY}/{q(title, safe='')}/{q(message, safe='')}?level={level}&group=Michigan"
+    try:
+        urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "checkin-alerts"}), timeout=15).read()
+        log(f"bark notified: {title} | {message}")
+    except Exception as e:
+        log(f"bark notify failed: {e}")
+
+
 def notify(title, message, priority="high", tags="basketball"):
+    if BARK_KEY:
+        notify_bark(title, message, priority)
     if not NTFY_TOPIC:
-        log(f"(no NTFY_TOPIC set) would notify: {title} | {message}")
+        if not BARK_KEY:
+            log(f"(no NTFY_TOPIC or BARK_KEY set) would notify: {title} | {message}")
         return
     req = urllib.request.Request(
         f"{NTFY_SERVER}/{NTFY_TOPIC}",

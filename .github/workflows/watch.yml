@@ -25,5 +25,6 @@ jobs:
         env:
           PLAYER_NAME: ${{ vars.PLAYER_NAME || secrets.PLAYER_NAME }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          BARK_KEY: ${{ secrets.BARK_KEY }}
           TEST_PUSH: ${{ inputs.test_push && '1' || '0' }}
         run: python3 watcher.py
