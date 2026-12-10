@@ -23,7 +23,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Watch the game
         env:
-          PLAYER_NAME: ${{ vars.PLAYER_NAME }}
+          PLAYER_NAME: ${{ vars.PLAYER_NAME || secrets.PLAYER_NAME }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           TEST_PUSH: ${{ inputs.test_push && '1' || '0' }}
         run: python3 watcher.py
